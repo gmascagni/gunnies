@@ -150,6 +150,7 @@ object BallisticsCatalog {
     val scopes: List<ScopeSetup> = listOf(
         // --- Arken ---
         ScopeSetup("cat-sc-arken-sh4-416", "Arken SH-4 Gen II 4-16x50", "34mm FFP • VPR MIL (0.1 MRAD)", ScopeCategory.RIFLE_SCOPE, ReticleType.ARKEN_VPR_MIL, WeaponMode.RIFLE, 1.85, 50.0, clickUnit = ClickUnit.TENTH_MRAD, notes = "Zero Stop • 0.1 MRAD • VPR MIL Christmas Tree"),
+        ScopeSetup("cat-sc-arken-sh4-416-moa", "Arken SH-4 Gen II 4-16x50 (MOA)", "34mm FFP • VPR MOA (1/4 MOA)", ScopeCategory.RIFLE_SCOPE, ReticleType.MOA_TREE_FFP, WeaponMode.RIFLE, 1.85, 50.0, clickUnit = ClickUnit.QUARTER_MOA, notes = "Zero Stop • 1/4 MOA • VPR MOA Christmas Tree"),
         ScopeSetup("cat-sc-arken-sh4-624", "Arken SH-4 Gen II 6-24x50", "34mm FFP • VPR MIL (0.1 MRAD)", ScopeCategory.RIFLE_SCOPE, ReticleType.ARKEN_VPR_MIL, WeaponMode.RIFLE, 1.90, 100.0, clickUnit = ClickUnit.TENTH_MRAD, notes = "Long-range 6-24x50 FFP • VPR MIL"),
         ScopeSetup("cat-sc-arken-sh4j-624", "Arken SH-4J 6-24x50 FFP", "34mm Japanese Glass • VPR MIL", ScopeCategory.RIFLE_SCOPE, ReticleType.ARKEN_VPR_MIL, WeaponMode.RIFLE, 1.90, 100.0, clickUnit = ClickUnit.TENTH_MRAD, notes = "Japanese glass upgrade • 0.1 MRAD Zero Stop"),
         ScopeSetup("cat-sc-arken-ep5", "Arken EP-5 5-25x56 FFP", "34mm ED Glass • VPR MIL (0.1 MRAD)", ScopeCategory.RIFLE_SCOPE, ReticleType.ARKEN_VPR_MIL, WeaponMode.RIFLE, 2.00, 100.0, clickUnit = ClickUnit.TENTH_MRAD, notes = "Japanese ED Glass • 34mm tube • 0.1 MRAD"),

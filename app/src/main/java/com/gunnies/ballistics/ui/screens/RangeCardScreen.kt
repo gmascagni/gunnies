@@ -24,6 +24,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.GpsFixed
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -33,7 +34,10 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -70,6 +74,7 @@ fun RangeCardScreen(
     val rows = uiState.rangeCard
     val isShortRange = uiState.activeAmmo.caliber.contains("22 LR", ignoreCase = true) ||
         uiState.activeAmmo.caliber.contains("9mm", ignoreCase = true)
+    var showZeroTargetDialog by remember { mutableStateOf(false) }
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val isExpanded = maxWidth >= 600.dp
@@ -93,6 +98,7 @@ fun RangeCardScreen(
                             isShortRange = isShortRange,
                             onStepChange = { viewModel.setRangeCardStep(it) },
                             onMaxChange = { viewModel.setRangeCardMax(it) },
+                            onOpenZeroTarget = { showZeroTargetDialog = true },
                             onShare = {
                                 val text = UnitFormatters.formatRangeCardText(
                                     rigTitle = "${uiState.activeFirearm.name} • ${uiState.activeScope.name}",
@@ -145,6 +151,7 @@ fun RangeCardScreen(
                     isShortRange = isShortRange,
                     onStepChange = { viewModel.setRangeCardStep(it) },
                     onMaxChange = { viewModel.setRangeCardMax(it) },
+                    onOpenZeroTarget = { showZeroTargetDialog = true },
                     onShare = {
                         val text = UnitFormatters.formatRangeCardText(
                             rigTitle = "${uiState.activeFirearm.name} • ${uiState.activeScope.name}",
@@ -171,6 +178,13 @@ fun RangeCardScreen(
             }
         }
     }
+
+    if (showZeroTargetDialog) {
+        ZeroTargetGeneratorDialog(
+            uiState = uiState,
+            onDismiss = { showZeroTargetDialog = false }
+        )
+    }
 }
 
 @Composable
@@ -179,6 +193,7 @@ private fun RangeCardControlsPanel(
     isShortRange: Boolean,
     onStepChange: (Int) -> Unit,
     onMaxChange: (Int) -> Unit,
+    onOpenZeroTarget: () -> Unit,
     onShare: () -> Unit
 ) {
     val prefs = uiState.preferences
@@ -226,15 +241,26 @@ private fun RangeCardControlsPanel(
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-                Spacer(Modifier.width(8.dp))
-                OutlinedButton(
-                    onClick = onShare,
-                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-                    shape = MaterialTheme.shapes.small
-                ) {
-                    Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(15.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text("Share")
+                Spacer(Modifier.width(6.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    OutlinedButton(
+                        onClick = onOpenZeroTarget,
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+                        shape = MaterialTheme.shapes.small
+                    ) {
+                        Icon(Icons.Default.GpsFixed, contentDescription = null, modifier = Modifier.size(15.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text("Target")
+                    }
+                    OutlinedButton(
+                        onClick = onShare,
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+                        shape = MaterialTheme.shapes.small
+                    ) {
+                        Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(15.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text("Share")
+                    }
                 }
             }
 
