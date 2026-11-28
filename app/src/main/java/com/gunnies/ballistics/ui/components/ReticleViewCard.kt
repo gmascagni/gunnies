@@ -663,51 +663,48 @@ private fun DrawScope.drawPrimaryArmsArc2Moa(
     val fine = 1.1.dp.toPx()
     val heavy = 3.2.dp.toPx()
 
+    // Clean fine center crosshair (0 MOA point of aim)
     drawLine(color, Offset(center.x - radius, center.y), Offset(center.x + radius, center.y), fine)
     drawLine(color, Offset(center.x, center.y - radius), Offset(center.x, center.y + radius), fine)
 
-    val outerStart = 24f * pxPerMoa
-    if (outerStart < radius) {
-        drawLine(color, Offset(center.x - radius, center.y), Offset(center.x - outerStart, center.y), heavy)
-        drawLine(color, Offset(center.x + outerStart, center.y), Offset(center.x + radius, center.y), heavy)
-        drawLine(color, Offset(center.x, center.y - radius), Offset(center.x, center.y - outerStart), heavy)
+    // Heavy outer duplex posts beyond 20 MOA (L/R/Top) and 30 MOA (Bottom)
+    val outer20 = 20f * pxPerMoa
+    val outer30 = 30f * pxPerMoa
+    if (outer20 < radius) {
+        drawLine(color, Offset(center.x - radius, center.y), Offset(center.x - outer20, center.y), heavy)
+        drawLine(color, Offset(center.x + outer20, center.y), Offset(center.x + radius, center.y), heavy)
+        drawLine(color, Offset(center.x, center.y - radius), Offset(center.x, center.y - outer20), heavy)
+    }
+    if (outer30 < radius) {
+        drawLine(color, Offset(center.x, center.y + outer30), Offset(center.x, center.y + radius), heavy)
     }
 
     paint.color = color.toArgb()
-    paint.textSize = (pxPerMoa * 1.6f).coerceIn(7.dp.toPx(), 10.5.dp.toPx())
+    paint.textSize = (pxPerMoa * 1.8f).coerceIn(7.5.dp.toPx(), 11.dp.toPx())
 
-    for (moa in -24..24 step 2) {
+    // Horizontal stadia: 2 MOA minor hashes, 10 & 20 MOA major labeled hashes (out to 20 MOA)
+    for (moa in -20..20 step 2) {
         if (moa == 0) continue
         val x = center.x + moa * pxPerMoa
         if (abs(x - center.x) > radius) continue
-        val isMajor = moa % 4 == 0
-        val tickHalf = if (isMajor) 5.5.dp.toPx() else 3.dp.toPx()
-        drawLine(softColor, Offset(x, center.y - tickHalf), Offset(x, center.y + tickHalf), fine)
-        if (isMajor && abs(moa) % 8 == 0) {
+        val isMajor10 = abs(moa) % 10 == 0
+        val tickHalf = if (isMajor10) 6.5.dp.toPx() else 3.2.dp.toPx()
+        drawLine(softColor, Offset(x, center.y - tickHalf), Offset(x, center.y + tickHalf), if (isMajor10) 1.5.dp.toPx() else fine)
+        if (isMajor10) {
             drawContext.canvas.nativeCanvas.drawText(abs(moa).toString(), x, center.y - tickHalf - 3.dp.toPx(), paint)
         }
     }
 
-    for (moa in -16..36 step 2) {
+    // Vertical stadia: 2 MOA minor hashes, 10/20/30 MOA major labeled hashes (up to 20 MOA, down to 30 MOA)
+    for (moa in -20..30 step 2) {
         if (moa == 0) continue
         val y = center.y + moa * pxPerMoa
         if (abs(y - center.y) > radius) continue
-        val isMajor = moa % 4 == 0
-        val tickHalf = if (isMajor) 6.dp.toPx() else 3.dp.toPx()
-        drawLine(softColor, Offset(center.x - tickHalf, y), Offset(center.x + tickHalf, y), fine)
-
-        if (isMajor && moa > 0 && moa % 4 == 0) {
-            val maxW = (moa / 2).coerceIn(4, 16)
-            for (wMoa in -maxW..maxW step 4) {
-                if (wMoa == 0) continue
-                val wx = center.x + wMoa * pxPerMoa
-                if (hypot(wx - center.x, y - center.y) < radius * 0.94f) {
-                    drawCircle(softColor, radius = 1.4.dp.toPx(), center = Offset(wx, y))
-                }
-            }
-            if (moa % 8 == 0) {
-                drawContext.canvas.nativeCanvas.drawText(moa.toString(), center.x + tickHalf + 9.dp.toPx(), y + 3.dp.toPx(), paint)
-            }
+        val isMajor10 = abs(moa) % 10 == 0
+        val tickHalf = if (isMajor10) 6.5.dp.toPx() else 3.2.dp.toPx()
+        drawLine(softColor, Offset(center.x - tickHalf, y), Offset(center.x + tickHalf, y), if (isMajor10) 1.5.dp.toPx() else fine)
+        if (isMajor10 && moa > 0) {
+            drawContext.canvas.nativeCanvas.drawText(moa.toString(), center.x + tickHalf + 9.dp.toPx(), y + 3.dp.toPx(), paint)
         }
     }
 }

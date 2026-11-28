@@ -78,11 +78,11 @@ object ReticleDefinitionCodec {
             name = "Primary Arms ARC-2 MOA (FFP)",
             focalPlane = ReticleFocalPlane.FFP,
             unit = AngularUnit.MOA,
-            stadiaStyle = ReticleStadiaStyle.CHRISTMAS_TREE,
-            defaultZoom = 10f, minZoom = 4f, maxZoom = 24f,
-            maxSubtension = 30f, majorTickStep = 4f, minorTickStep = 1f,
-            treeStartHold = 4f, treeMaxHold = 28f, centerDotSize = 0.25f,
-            notes = "1 MOA subtensions with windage grid."
+            stadiaStyle = ReticleStadiaStyle.DUPLEX,
+            defaultZoom = 10f, minZoom = 4f, maxZoom = 14f,
+            maxSubtension = 30f, majorTickStep = 10f, minorTickStep = 2f,
+            treeStartHold = 0f, treeMaxHold = 0f, centerDotSize = 0.0f,
+            notes = "Clean MOA crosshair: 2 MOA minor hashes, 10/20/30 MOA major labeled hashes (20 MOA L/R/Top, 30 MOA drop)."
         ),
         ReticleType.PA_ACSS_RGRID to ReticleDefinition(
             id = "pa-acss-rgrid",
