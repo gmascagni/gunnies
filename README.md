@@ -40,10 +40,10 @@ The simplest way to install Gunnies Ballistics on Android (**Android 8.0 / API 2
   - **Optional Corrections:** Miller `Sg` + Litz **Spin Drift**, Near-zone **Aerodynamic Jump**, and horizontal + vertical (Eötvös) **Coriolis** (activates once GPS latitude is synced).
   - **Powder Temperature Sensitivity** (`fps/°F` & chrono temp), vertical/horizontal zero POI offsets, suppressor MV & POI shifts, and optic **Elevation/Windage Sight Scale Factors (SSF)**.
   - **DOPE Range Card**, interactive **Trajectory Drop Chart**, and **MPBR** (`6"` vital zone default).
-- **Solver HUD, Phone Inclinometer & 7 Scope-Matched Reticles**
+- **Solver HUD, Phone Inclinometer & 10 Scope-Matched Reticles**
   - Interactive tape-measure distance dial with tappable magnifier loupe for direct numeric entry.
   - **Shot Inclination Angle** modal supporting **Measure with Phone** (Hold-to-Lock using `TYPE_ROTATION_VECTOR` with accelerometer fallback, `±60°`) or direct manual entry (`±75°` in solver).
-  - **7 Reticles** (`ReticleType`): **3 FFP** (`Arken VPR MIL`, `Primary Arms ARC-2 MOA`, `Primary Arms ACSS / R-Grid`) and **4 SFP / non-magnifying** (`Classic Duplex`, `Red Dot (2/65 MOA)`, `EOTech 68 MOA / 1 MOA`, `Handgun 3-Dot Irons`), with magnification control, **Hold All** vs. **Dial Elev / Hold Wind**, and target plate overlay (`Off / 6" / 10" / 18"`).
+  - **10 Reticles** (`ReticleType`, backed by data-driven JSON specs in `ReticleDefinitionCodec.kt`): **5 FFP** (`Arken VPR MIL`, `Primary Arms ARC-2 MOA`, `Primary Arms ACSS / R-Grid`, `MOA Christmas-Tree`, `Classic MIL-Dot / MIL-Hash`) and **5 SFP / non-magnifying** (`BDC Hunting`, `Classic Duplex`, `Red Dot (2/65 MOA)`, `EOTech 68 MOA / 1 MOA`, `Handgun 3-Dot Irons`), with magnification control, **Hold All** vs. **Dial Elev / Hold Wind**, and target plate overlay (`Off / 6" / 10" / 18"`).
 - **PRS / Field Multi-Target Stage Cards** (`StageCardScreen.kt`)
   - Create, reorder, save, and share custom stage cards with up to **10 targets per stage** (independent distance, inclination angle, wind override, and mover speed per target; includes 3 starter stage cards).
 - **Cold-Bore & Session DOPE Logbook** (`LogbookModal.kt`)
@@ -208,7 +208,7 @@ app/src/main/java/com/gunnies/ballistics/
     │   ├── InclinometerDialog.kt    # Phone rotation-vector / accelerometer angle lock & manual entry
     │   ├── LogbookModal.kt          # Cold-bore & range session DOPE logbook sheet
     │   ├── RangefinderHelpView.kt   # LBC1800 display indicator reference guide
-    │   └── ReticleViewCard.kt       # Interactive scope-matched reticle canvas (7 reticles) & hold/dial overlay
+    │   └── ReticleViewCard.kt       # Interactive scope-matched reticle canvas (10 reticles) & hold/dial overlay
     ├── screens/
     │   ├── SolverScreen.kt          # HUD, Rig Picker, Tape-Measure Dial, MV/DSF Truing, Mover Lead
     │   ├── StageCardScreen.kt       # PRS / Field multi-target stage cards (up to 10 targets)
