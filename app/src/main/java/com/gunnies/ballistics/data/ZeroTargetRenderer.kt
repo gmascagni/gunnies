@@ -44,7 +44,7 @@ object ZeroTargetRenderer {
 
     // Layout margins in physical inches (printer-safe 0.40" margin)
     private const val MARGIN_IN = 0.40f
-    private const val HEADER_H_IN = 1.25f
+    private const val HEADER_H_IN = 1.48f
     private const val FOOTER_H_IN = 0.85f
 
     /** Renders a pure vector PDF byte array at exact physical 72 pt/in scale. */
@@ -212,10 +212,26 @@ object ZeroTargetRenderer {
         val headerBottomPt = mPt + HEADER_H_IN * PT_PER_INCH
         val footerTopPt = hPt - mPt - FOOTER_H_IN * PT_PER_INCH
 
-        // 1. Data Header Block
+        // 1. Scope-Readable High-Contrast Top Banner + Data Header Block
         val headerRect = RectF(mPt, mPt, wPt - mPt, headerBottomPt)
         canvas.drawRect(headerRect, blackPaint)
-        canvas.drawText("GUNNIES BALLISTICS — TRUE-SCALE ZEROING TARGET", mPt + 8f, mPt + 16f, textTitle)
+
+        // Large bold optic + distance banner readable through a rifle scope at 50-100 yd
+        val bannerText = "${config.opticName.uppercase(Locale.US)}  •  ${config.targetDistanceYards.roundToInt()} YD (${config.unit.label})"
+        val maxBannerW = (wPt - 2f * mPt) - 16f
+        val bannerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.BLACK
+            textSize = 22f
+            textAlign = Paint.Align.CENTER
+            typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+        }
+        while (bannerPaint.measureText(bannerText) > maxBannerW && bannerPaint.textSize > 12f) {
+            bannerPaint.textSize -= 1f
+        }
+        val bannerBarBottom = mPt + 32f
+        canvas.drawLine(mPt, bannerBarBottom, wPt - mPt, bannerBarBottom, boldPaint)
+        canvas.drawText(bannerText, wPt * 0.5f, mPt + 23f, bannerPaint)
+
         val unitSummary = String.format(
             Locale.US,
             "1 Grid = %.1f %s = %d Clicks (%.2f %s/clk)",
@@ -225,13 +241,14 @@ object ZeroTargetRenderer {
             config.clickValue,
             config.unit.label
         )
+        canvas.drawText("GUNNIES BALLISTICS ZERO TARGET", mPt + 8f, bannerBarBottom + 15f, textBoldSmall)
         textBoldSmall.textAlign = Paint.Align.RIGHT
-        canvas.drawText(unitSummary, wPt - mPt - 8f, mPt + 16f, textBoldSmall)
+        canvas.drawText(unitSummary, wPt - mPt - 8f, bannerBarBottom + 15f, textBoldSmall)
         textBoldSmall.textAlign = Paint.Align.LEFT
 
-        val row1Y = mPt + 34f
-        val row2Y = mPt + 52f
-        val row3Y = mPt + 70f
+        val row1Y = bannerBarBottom + 32f
+        val row2Y = bannerBarBottom + 49f
+        val row3Y = bannerBarBottom + 66f
         val midX = wPt * 0.52f
         canvas.drawText("Optic: ${config.opticName} (${config.focalPlaneLabel})", mPt + 8f, row1Y, textLabel)
         canvas.drawText("Target: ${config.targetDistanceYards.roundToInt()} yd  |  Zero: ${config.desiredZeroYards.roundToInt()} yd", midX, row1Y, textBoldSmall)
@@ -440,9 +457,10 @@ object ZeroTargetRenderer {
             appendLine("""<svg xmlns="http://www.w3.org/2000/svg" width="${config.paperSize.svgWidthAttr}" height="${config.paperSize.svgHeightAttr}" viewBox="0 0 ${f(wPt)} ${f(hPt)}">""")
             appendLine("""  <rect width="100%" height="100%" fill="#FFFFFF"/>""")
             appendLine("""  <rect x="${f(mPt)}" y="${f(mPt)}" width="${f(wPt - 2 * mPt)}" height="${f(headerBottomPt - mPt)}" fill="none" stroke="#000" stroke-width="1"/>""")
-            appendLine("""  <text x="${f(mPt + 8f)}" y="${f(mPt + 16f)}" font-family="sans-serif" font-size="13" font-weight="bold">GUNNIES BALLISTICS — TRUE-SCALE ZEROING TARGET</text>""")
-            appendLine("""  <text x="${f(mPt + 8f)}" y="${f(mPt + 34f)}" font-family="sans-serif" font-size="8.5">Optic: ${esc(config.opticName)} (${esc(config.focalPlaneLabel)}) | Target: ${config.targetDistanceYards.roundToInt()} yd | Zero: ${config.desiredZeroYards.roundToInt()} yd</text>""")
-            appendLine("""  <text x="${f(mPt + 8f)}" y="${f(mPt + 52f)}" font-family="sans-serif" font-size="8.5">1 Grid = ${String.format(Locale.US, "%.1f", grid.majorStepUnits)} ${config.unit.label} = $clicksPerMajor Clicks (${String.format(Locale.US, "%.2f", config.clickValue)} ${config.unit.label}/clk)</text>""")
+            appendLine("""  <text x="${f(wPt * 0.5f)}" y="${f(mPt + 23f)}" text-anchor="middle" font-family="sans-serif" font-size="18" font-weight="bold">${esc(config.opticName.uppercase(Locale.US))} • ${config.targetDistanceYards.roundToInt()} YD (${config.unit.label})</text>""")
+            appendLine("""  <line x1="${f(mPt)}" y1="${f(mPt + 32f)}" x2="${f(wPt - mPt)}" y2="${f(mPt + 32f)}" stroke="#000" stroke-width="1.5"/>""")
+            appendLine("""  <text x="${f(mPt + 8f)}" y="${f(mPt + 48f)}" font-family="sans-serif" font-size="8.5" font-weight="bold">GUNNIES BALLISTICS ZERO TARGET | Optic: ${esc(config.opticName)} (${esc(config.focalPlaneLabel)})</text>""")
+            appendLine("""  <text x="${f(mPt + 8f)}" y="${f(mPt + 66f)}" font-family="sans-serif" font-size="8.5">Target: ${config.targetDistanceYards.roundToInt()} yd | Zero: ${config.desiredZeroYards.roundToInt()} yd | 1 Grid = ${String.format(Locale.US, "%.1f", grid.majorStepUnits)} ${config.unit.label} = $clicksPerMajor Clicks (${String.format(Locale.US, "%.2f", config.clickValue)} ${config.unit.label}/clk)</text>""")
 
             // Grid clip
             appendLine("""  <defs><clipPath id="gridClip"><rect x="${f(gridLeft)}" y="${f(gridTop)}" width="${f(gridRight - gridLeft)}" height="${f(gridBottom - gridTop)}"/></clipPath></defs>""")
