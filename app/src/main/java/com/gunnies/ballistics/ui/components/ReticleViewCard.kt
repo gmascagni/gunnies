@@ -472,8 +472,9 @@ private fun ScopeOpticCanvas(
         val markerRingColor = if (isNightRed) Color(0xFFFF3333) else accentAimColor
 
         val pxPerUnit: Float = when (reticle) {
-            ReticleType.ARKEN_VPR_MIL, ReticleType.PA_ACSS_RGRID -> (innerRadius / 10.5f) * (zoom / 10f)
-            ReticleType.PA_ARC2_MOA -> (innerRadius / 30f) * (zoom / 10f)
+            ReticleType.ARKEN_VPR_MIL, ReticleType.PA_ACSS_RGRID, ReticleType.MIL_DOT_CLASSIC -> (innerRadius / 10.5f) * (zoom / 10f)
+            ReticleType.PA_ARC2_MOA, ReticleType.MOA_TREE_FFP -> (innerRadius / 30f) * (zoom / 10f)
+            ReticleType.BDC_HUNTING -> (innerRadius / 18f) * (zoom / 6f)
             ReticleType.RED_DOT_CIRCLE_65 -> (innerRadius * 0.46f / 32.5f) * zoom
             ReticleType.EOTECH_HWS_68 -> (innerRadius * 0.46f / 34f) * (1f + (zoom - 1f) * 0.32f)
             ReticleType.HANDGUN_THREE_DOT -> (innerRadius / 24f) * zoom
@@ -485,6 +486,9 @@ private fun ScopeOpticCanvas(
                 ReticleType.ARKEN_VPR_MIL -> drawArkenVprMil(center, innerRadius, pxPerUnit, lineColor, softLineColor, numberPaint)
                 ReticleType.PA_ARC2_MOA -> drawPrimaryArmsArc2Moa(center, innerRadius, pxPerUnit, lineColor, softLineColor, numberPaint)
                 ReticleType.PA_ACSS_RGRID -> drawPrimaryArmsAcssRGrid(center, innerRadius, pxPerUnit, lineColor, softLineColor, scratchPath)
+                ReticleType.MOA_TREE_FFP -> drawMoaTreeFfp(center, innerRadius, pxPerUnit, lineColor, softLineColor, numberPaint)
+                ReticleType.MIL_DOT_CLASSIC -> drawClassicMilDot(center, innerRadius, pxPerUnit, lineColor, softLineColor, numberPaint)
+                ReticleType.BDC_HUNTING -> drawBdcHunting(center, innerRadius, pxPerUnit, lineColor, softLineColor)
                 ReticleType.RED_DOT_CIRCLE_65 -> drawRedDotCircle65(center, innerRadius, pxPerUnit, illuminated, isNightRed)
                 ReticleType.EOTECH_HWS_68 -> drawEotechHws68(center, innerRadius, pxPerUnit, illuminated, isNightRed)
                 ReticleType.HANDGUN_THREE_DOT -> drawHandgunThreeDot(center, innerRadius, isNightRed, scratchPath)
@@ -705,6 +709,140 @@ private fun DrawScope.drawPrimaryArmsArc2Moa(
         drawLine(softColor, Offset(center.x - tickHalf, y), Offset(center.x + tickHalf, y), if (isMajor10) 1.5.dp.toPx() else fine)
         if (isMajor10 && moa > 0) {
             drawContext.canvas.nativeCanvas.drawText(moa.toString(), center.x + tickHalf + 9.dp.toPx(), y + 3.dp.toPx(), paint)
+        }
+    }
+}
+
+private fun DrawScope.drawMoaTreeFfp(
+    center: Offset,
+    radius: Float,
+    pxPerMoa: Float,
+    color: Color,
+    softColor: Color,
+    paint: Paint
+) {
+    val fine = 1.1.dp.toPx()
+    val heavy = 3.2.dp.toPx()
+    drawLine(color, Offset(center.x - radius, center.y), Offset(center.x + radius, center.y), fine)
+    drawLine(color, Offset(center.x, center.y - radius), Offset(center.x, center.y + radius), fine)
+
+    val outerStart = 24f * pxPerMoa
+    if (outerStart < radius) {
+        drawLine(color, Offset(center.x - radius, center.y), Offset(center.x - outerStart, center.y), heavy)
+        drawLine(color, Offset(center.x + outerStart, center.y), Offset(center.x + radius, center.y), heavy)
+        drawLine(color, Offset(center.x, center.y - radius), Offset(center.x, center.y - outerStart), heavy)
+    }
+
+    paint.color = color.toArgb()
+    paint.textSize = (pxPerMoa * 1.6f).coerceIn(7.dp.toPx(), 10.5.dp.toPx())
+
+    for (moa in -24..24 step 2) {
+        if (moa == 0) continue
+        val x = center.x + moa * pxPerMoa
+        if (abs(x - center.x) > radius) continue
+        val isMajor = moa % 4 == 0
+        val tickHalf = if (isMajor) 5.5.dp.toPx() else 3.dp.toPx()
+        drawLine(softColor, Offset(x, center.y - tickHalf), Offset(x, center.y + tickHalf), fine)
+        if (isMajor && abs(moa) % 8 == 0) {
+            drawContext.canvas.nativeCanvas.drawText(abs(moa).toString(), x, center.y - tickHalf - 3.dp.toPx(), paint)
+        }
+    }
+    for (moa in -16..36 step 2) {
+        if (moa == 0) continue
+        val y = center.y + moa * pxPerMoa
+        if (abs(y - center.y) > radius) continue
+        val isMajor = moa % 4 == 0
+        val tickHalf = if (isMajor) 6.dp.toPx() else 3.dp.toPx()
+        drawLine(softColor, Offset(center.x - tickHalf, y), Offset(center.x + tickHalf, y), fine)
+        if (isMajor && moa > 0) {
+            val maxW = (moa / 2).coerceIn(4, 16)
+            for (wMoa in -maxW..maxW step 4) {
+                if (wMoa == 0) continue
+                val wx = center.x + wMoa * pxPerMoa
+                if (hypot(wx - center.x, y - center.y) < radius * 0.94f) {
+                    drawCircle(softColor, radius = 1.4.dp.toPx(), center = Offset(wx, y))
+                }
+            }
+            if (moa % 8 == 0) {
+                drawContext.canvas.nativeCanvas.drawText(moa.toString(), center.x + tickHalf + 9.dp.toPx(), y + 3.dp.toPx(), paint)
+            }
+        }
+    }
+}
+
+private fun DrawScope.drawClassicMilDot(
+    center: Offset,
+    radius: Float,
+    pxPerMil: Float,
+    color: Color,
+    softColor: Color,
+    paint: Paint
+) {
+    val fine = 1.1.dp.toPx()
+    val heavy = 3.2.dp.toPx()
+    drawLine(color, Offset(center.x - radius, center.y), Offset(center.x + radius, center.y), fine)
+    drawLine(color, Offset(center.x, center.y - radius), Offset(center.x, center.y + radius), fine)
+
+    val outer5 = 5.5f * pxPerMil
+    if (outer5 < radius) {
+        drawLine(color, Offset(center.x - radius, center.y), Offset(center.x - outer5, center.y), heavy)
+        drawLine(color, Offset(center.x + outer5, center.y), Offset(center.x + radius, center.y), heavy)
+        drawLine(color, Offset(center.x, center.y - radius), Offset(center.x, center.y - outer5), heavy)
+        drawLine(color, Offset(center.x, center.y + outer5), Offset(center.x, center.y + radius), heavy)
+    }
+
+    val dotR = (0.125f * pxPerMil).coerceIn(2.dp.toPx(), 4.dp.toPx())
+    paint.color = color.toArgb()
+    paint.textSize = (pxPerMil * 0.4f).coerceIn(7.dp.toPx(), 10.dp.toPx())
+
+    for (half in -10..10) {
+        if (half == 0) continue
+        val mil = half * 0.5f
+        val isWhole = half % 2 == 0
+        val x = center.x + mil * pxPerMil
+        val y = center.y + mil * pxPerMil
+        if (abs(x - center.x) < radius) {
+            if (isWhole) drawCircle(color, radius = dotR, center = Offset(x, center.y))
+            else drawLine(softColor, Offset(x, center.y - 3.dp.toPx()), Offset(x, center.y + 3.dp.toPx()), fine)
+        }
+        if (abs(y - center.y) < radius) {
+            if (isWhole) drawCircle(color, radius = dotR, center = Offset(center.x, y))
+            else drawLine(softColor, Offset(center.x - 3.dp.toPx(), y), Offset(center.x + 3.dp.toPx(), y), fine)
+        }
+    }
+}
+
+private fun DrawScope.drawBdcHunting(
+    center: Offset,
+    radius: Float,
+    pxPerMoa: Float,
+    color: Color,
+    softColor: Color
+) {
+    val fine = 1.1.dp.toPx()
+    val heavy = 3.4.dp.toPx()
+    val postStart = 14f * pxPerMoa
+    drawLine(color, Offset(center.x - radius, center.y), Offset(center.x + radius, center.y), fine)
+    drawLine(color, Offset(center.x, center.y - radius), Offset(center.x, center.y + radius), fine)
+    if (postStart < radius) {
+        drawLine(color, Offset(center.x - radius, center.y), Offset(center.x - postStart, center.y), heavy)
+        drawLine(color, Offset(center.x + postStart, center.y), Offset(center.x + radius, center.y), heavy)
+        drawLine(color, Offset(center.x, center.y - radius), Offset(center.x, center.y - postStart), heavy)
+        drawLine(color, Offset(center.x, center.y + postStart), Offset(center.x, center.y + radius), heavy)
+    }
+    // BDC drop aimpoints (2, 4.5, 7.5, 11 MOA) with widening windage bars
+    listOf(2.0f to 5f, 4.5f to 8f, 7.5f to 11f, 11.0f to 14f).forEach { (dropMoa, halfW) ->
+        val y = center.y + dropMoa * pxPerMoa
+        if (y < center.y + radius * 0.9f) {
+            drawLine(softColor, Offset(center.x - halfW.dp.toPx(), y), Offset(center.x + halfW.dp.toPx(), y), 1.5.dp.toPx())
+            drawCircle(color, radius = 2.2.dp.toPx(), center = Offset(center.x, y))
+        }
+    }
+    // Horizontal windage ticks at 2 & 5 MOA
+    listOf(-5f, -2f, 2f, 5f).forEach { wMoa ->
+        val x = center.x + wMoa * pxPerMoa
+        if (abs(x - center.x) < radius * 0.9f) {
+            drawLine(softColor, Offset(x, center.y - 3.5.dp.toPx()), Offset(x, center.y + 3.5.dp.toPx()), fine)
         }
     }
 }

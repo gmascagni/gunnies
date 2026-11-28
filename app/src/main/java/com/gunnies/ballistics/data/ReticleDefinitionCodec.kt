@@ -95,6 +95,39 @@ object ReticleDefinitionCodec {
             treeStartHold = 1f, treeMaxHold = 10f, centerDotSize = 0.1f,
             notes = "R-Grid MIL holdover tree."
         ),
+        ReticleType.MOA_TREE_FFP to ReticleDefinition(
+            id = "moa-tree-ffp",
+            name = "MOA Christmas-Tree (FFP)",
+            focalPlane = ReticleFocalPlane.FFP,
+            unit = AngularUnit.MOA,
+            stadiaStyle = ReticleStadiaStyle.CHRISTMAS_TREE,
+            defaultZoom = 10f, minZoom = 4f, maxZoom = 24f,
+            maxSubtension = 30f, majorTickStep = 4f, minorTickStep = 2f,
+            treeStartHold = 4f, treeMaxHold = 28f, centerDotSize = 0.25f,
+            notes = "MOA FFP Christmas-tree reticle (Vortex EBR-2C/7C MOA, Athlon APLR, Nightforce MOAR)."
+        ),
+        ReticleType.MIL_DOT_CLASSIC to ReticleDefinition(
+            id = "mil-dot-classic",
+            name = "Classic MIL-Dot / MIL-Hash",
+            focalPlane = ReticleFocalPlane.FFP,
+            unit = AngularUnit.MRAD,
+            stadiaStyle = ReticleStadiaStyle.DUPLEX,
+            defaultZoom = 10f, minZoom = 4f, maxZoom = 16f,
+            maxSubtension = 10f, majorTickStep = 1f, minorTickStep = 0.5f,
+            treeStartHold = 0f, treeMaxHold = 0f, centerDotSize = 0.0f,
+            notes = "Traditional 1.0 MIL dots with 0.5 MIL hash marks (Nightforce MIL-R, Vortex VMR-2, SWFA)."
+        ),
+        ReticleType.BDC_HUNTING to ReticleDefinition(
+            id = "bdc-hunting",
+            name = "BDC Hunting (SFP)",
+            focalPlane = ReticleFocalPlane.SFP,
+            unit = AngularUnit.MOA,
+            stadiaStyle = ReticleStadiaStyle.DUPLEX,
+            defaultZoom = 6f, minZoom = 3f, maxZoom = 12f,
+            maxSubtension = 20f, majorTickStep = 4f, minorTickStep = 2f,
+            treeStartHold = 0f, treeMaxHold = 0f, centerDotSize = 0.2f,
+            notes = "Hunting BDC drop hashes & circles (Vortex Dead-Hold BDC, AR-BDC3, Sig BDC6)."
+        ),
         ReticleType.SIMPLE_DUPLEX to ReticleDefinition(
             id = "classic-duplex",
             name = "Classic Duplex (SFP)",
